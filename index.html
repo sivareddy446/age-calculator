@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chronos — Advanced Age & Life Analytics</title>
+    <meta name="description" content="Calculate your exact age down to the second, explore astrological insights, planetary age equivalents, life statistics, and save multiple profiles.">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body class="dark-theme">
+    <div class="app-background">
+        <div class="glow-orb orb-1"></div>
+        <div class="glow-orb orb-2"></div>
+        <div class="glow-orb orb-3"></div>
+    </div>
+
+    <div class="app-container">
+        <!-- Header -->
+        <header class="app-header">
+            <div class="brand">
+                <div class="brand-icon">
+                    <i class="fa-solid fa-hourglass-half"></i>
+                </div>
+                <div class="brand-text">
+                    <h1>Chronos</h1>
+                    <span class="badge">Life Analytics</span>
+                </div>
+            </div>
+            <div class="header-actions">
+                <button id="preset-btn" class="btn btn-secondary btn-sm" title="Load sample date">
+                    <i class="fa-solid fa-wand-magic-sparkles"></i> Try Sample
+                </button>
+                <button id="theme-toggle" class="btn btn-icon" aria-label="Toggle theme" title="Switch Theme">
+                    <i class="fa-solid fa-moon"></i>
+                </button>
+            </div>
+        </header>
+
+        <!-- Navigation Tabs -->
+        <nav class="tab-nav" aria-label="Main Navigation">
+            <button class="tab-btn active" data-tab="tab-age">
+                <i class="fa-solid fa-calculator"></i>
+                <span>Age Calculator</span>
+            </button>
+            <button class="tab-btn" data-tab="tab-diff">
+                <i class="fa-solid fa-calendar-days"></i>
+                <span>Date Difference</span>
+            </button>
+            <button class="tab-btn" data-tab="tab-planets">
+                <i class="fa-solid fa-globe"></i>
+                <span>Planetary Ages</span>
+            </button>
+            <button class="tab-btn" data-tab="tab-profiles">
+                <i class="fa-solid fa-users"></i>
+                <span>Profiles</span>
+                <span id="profiles-count-badge" class="count-badge">0</span>
+            </button>
+        </nav>
+
+        <main class="main-content">
+            <!-- TAB 1: MAIN AGE CALCULATOR -->
+            <section id="tab-age" class="tab-content active">
+                <!-- Input Card -->
+                <div class="card glass-card input-card">
+                    <div class="card-header">
+                        <h2><i class="fa-regular fa-calendar-check"></i> Enter Birth Details</h2>
+                        <span class="subtitle">Select your birth date and exact time (optional)</span>
+                    </div>
+                    <form id="age-form" onsubmit="return false;">
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label for="birth-date"><i class="fa-solid fa-calendar-day"></i> Date of Birth</label>
+                                <input type="date" id="birth-date" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="birth-time"><i class="fa-solid fa-clock"></i> Time of Birth (Optional)</label>
+                                <input type="time" id="birth-time" value="00:00">
+                            </div>
+                            <div class="form-group">
+                                <label for="target-date"><i class="fa-solid fa-bullseye"></i> Calculate Age At</label>
+                                <input type="date" id="target-date">
+                            </div>
+                        </div>
+                        <div class="form-actions">
+                            <button type="button" id="calc-today-btn" class="btn btn-secondary">
+                                <i class="fa-solid fa-rotate"></i> Reset to Now
+                            </button>
+                            <button type="submit" id="calculate-btn" class="btn btn-primary btn-glow">
+                                <i class="fa-solid fa-bolt"></i> Calculate Analytics
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Empty State (Shown before calculation) -->
+                <div id="empty-state" class="card glass-card empty-card">
+                    <div class="empty-icon">
+                        <i class="fa-solid fa-clock-rotate-left"></i>
+                    </div>
+                    <h3>Ready for Discovery</h3>
+                    <p>Enter your birth date above or click <strong>"Try Sample"</strong> to generate your complete age timeline and insights.</p>
+                </div>
+
+                <!-- Results Dashboard (Hidden initially) -->
+                <div id="results-dashboard" class="results-wrapper hidden">
+                    <!-- Hero Live Counter Banner -->
+                    <div class="card glass-card hero-stats-card">
+                        <div class="hero-header">
+                            <span class="live-indicator"><span class="pulse-dot"></span> LIVE TICKER</span>
+                            <span id="birth-day-name" class="birth-day-badge">Born on Wednesday</span>
+                        </div>
+                        <div class="hero-timer-grid">
+                            <div class="time-block">
+                                <span id="res-years" class="time-value">0</span>
+                                <span class="time-label">Years</span>
+                            </div>
+                            <div class="time-divider">:</div>
+                            <div class="time-block">
+                                <span id="res-months" class="time-value">0</span>
+                                <span class="time-label">Months</span>
+                            </div>
+                            <div class="time-divider">:</div>
+                            <div class="time-block">
+                                <span id="res-days" class="time-value">0</span>
+                                <span class="time-label">Days</span>
+                            </div>
+                            <div class="time-divider">:</div>
+                            <div class="time-block highlight">
+                                <span id="res-hours" class="time-value">00</span>
+                                <span class="time-label">Hours</span>
+                            </div>
+                            <div class="time-divider">:</div>
+                            <div class="time-block highlight">
+                                <span id="res-minutes" class="time-value">00</span>
+                                <span class="time-label">Minutes</span>
+                            </div>
+                            <div class="time-divider">:</div>
+                            <div class="time-block highlight ticker">
+                                <span id="res-seconds" class="time-value">00</span>
+                                <span class="time-label">Seconds</span>
+                            </div>
+                        </div>
+                        <div class="hero-actions">
+                            <button id="save-profile-btn" class="btn btn-sm btn-secondary">
+                                <i class="fa-solid fa-user-plus"></i> Save Profile
+                            </button>
+                            <button id="copy-summary-btn" class="btn btn-sm btn-secondary">
+                                <i class="fa-solid fa-copy"></i> Copy Summary
+                            </button>
+                            <button id="print-card-btn" class="btn btn-sm btn-secondary">
+                                <i class="fa-solid fa-share-nodes"></i> Export Card
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Total Breakdown Cards Grid -->
+                    <div class="section-title">
+                        <h3><i class="fa-solid fa-chart-simple"></i> Cumulative Life Units</h3>
+                    </div>
+                    <div class="totals-grid">
+                        <div class="mini-stat-card">
+                            <div class="stat-icon"><i class="fa-solid fa-sun"></i></div>
+                            <div class="stat-content">
+                                <span id="total-days" class="stat-number">0</span>
+                                <span class="stat-name">Total Days</span>
+                            </div>
+                        </div>
+                        <div class="mini-stat-card">
+                            <div class="stat-icon"><i class="fa-solid fa-stopwatch"></i></div>
+                            <div class="stat-content">
+                                <span id="total-hours" class="stat-number">0</span>
+                                <span class="stat-name">Total Hours</span>
+                            </div>
+                        </div>
+                        <div class="mini-stat-card">
+                            <div class="stat-icon"><i class="fa-solid fa-hourglass-start"></i></div>
+                            <div class="stat-content">
+                                <span id="total-minutes" class="stat-number">0</span>
+                                <span class="stat-name">Total Minutes</span>
+                            </div>
+                        </div>
+                        <div class="mini-stat-card">
+                            <div class="stat-icon"><i class="fa-solid fa-bolt"></i></div>
+                            <div class="stat-content">
+                                <span id="total-seconds" class="stat-number">0</span>
+                                <span class="stat-name">Total Seconds</span>
+                            </div>
+                        </div>
+                        <div class="mini-stat-card">
+                            <div class="stat-icon"><i class="fa-solid fa-calendar-week"></i></div>
+                            <div class="stat-content">
+                                <span id="total-weeks" class="stat-number">0</span>
+                                <span class="stat-name">Total Weeks</span>
+                            </div>
+                        </div>
+                        <div class="mini-stat-card">
+                            <div class="stat-icon"><i class="fa-solid fa-moon"></i></div>
+                            <div class="stat-content">
+                                <span id="total-months-only" class="stat-number">0</span>
+                                <span class="stat-name">Total Months</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Next Birthday Card -->
+                    <div class="card glass-card birthday-card">
+                        <div class="birthday-header">
+                            <div class="birthday-title">
+                                <i class="fa-solid fa-cake-candles icon-cake"></i>
+                                <div>
+                                    <h4>Upcoming Birthday Countdown</h4>
+                                    <span id="next-bday-date" class="bday-date-str">Loading date...</span>
+                                </div>
+                            </div>
+                            <div class="turning-age">
+                                <span>Turning <strong id="next-age-val">0</strong></span>
+                            </div>
+                        </div>
+                        <div class="bday-countdown-grid">
+                            <div class="bday-box">
+                                <span id="bday-days" class="bday-val">0</span>
+                                <span class="bday-unit">Days</span>
+                            </div>
+                            <div class="bday-box">
+                                <span id="bday-hours" class="bday-val">0</span>
+                                <span class="bday-unit">Hours</span>
+                            </div>
+                            <div class="bday-box">
+                                <span id="bday-mins" class="bday-val">0</span>
+                                <span class="bday-unit">Minutes</span>
+                            </div>
+                            <div class="bday-box">
+                                <span id="bday-secs" class="bday-val">0</span>
+                                <span class="bday-unit">Seconds</span>
+                            </div>
+                        </div>
+                        <div class="bday-footer">
+                            <span id="bday-day-name"><i class="fa-regular fa-calendar"></i> Day of week: Sunday</span>
+                        </div>
+                    </div>
+
+                    <!-- Astrology & Cultural Insights Grid -->
+                    <div class="section-title">
+                        <h3><i class="fa-solid fa-wand-magic"></i> Personal & Astrological Insights</h3>
+                    </div>
+                    <div class="insights-grid">
+                        <!-- Western Zodiac -->
+                        <div class="insight-card">
+                            <div class="insight-icon zodiac-icon" id="w-zodiac-icon">
+                                <i class="fa-solid fa-star"></i>
+                            </div>
+                            <div class="insight-details">
+                                <span class="insight-label">Western Zodiac</span>
+                                <h4 id="w-zodiac-name">Aries</h4>
+                                <p id="w-zodiac-dates" class="sub-text">Mar 21 - Apr 19</p>
+                                <span id="w-zodiac-element" class="pill-badge">Fire Element</span>
+                            </div>
+                        </div>
+                        <!-- Chinese Zodiac -->
+                        <div class="insight-card">
+                            <div class="insight-icon chinese-icon" id="c-zodiac-icon">
+                                <i class="fa-solid fa-dragon"></i>
+                            </div>
+                            <div class="insight-details">
+                                <span class="insight-label">Chinese Zodiac</span>
+                                <h4 id="c-zodiac-name">Dragon</h4>
+                                <p id="c-zodiac-traits" class="sub-text">Charismatic & Energetic</p>
+                                <span id="c-zodiac-element" class="pill-badge">Wood Element</span>
+                            </div>
+                        </div>
+                        <!-- Generation Badge -->
+                        <div class="insight-card">
+                            <div class="insight-icon gen-icon">
+                                <i class="fa-solid fa-people-group"></i>
+                            </div>
+                            <div class="insight-details">
+                                <span class="insight-label">Generation</span>
+                                <h4 id="gen-name">Millennial</h4>
+                                <p id="gen-range" class="sub-text">1981 – 1996</p>
+                                <span id="gen-tagline" class="pill-badge">Digital Pioneers</span>
+                            </div>
+                        </div>
+                        <!-- Birthstone & Flower -->
+                        <div class="insight-card">
+                            <div class="insight-icon stone-icon">
+                                <i class="fa-solid fa-gem"></i>
+                            </div>
+                            <div class="insight-details">
+                                <span class="insight-label">Birthstone & Flower</span>
+                                <h4 id="birthstone-name">Diamond</h4>
+                                <p id="birthflower-name" class="sub-text">Daisy & Sweet Pea</p>
+                                <span class="pill-badge">Birth Month Lore</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Life Statistics Estimator -->
+                    <div class="section-title">
+                        <h3><i class="fa-solid fa-heart-pulse"></i> Estimated Biological & Life Milestones</h3>
+                    </div>
+                    <div class="card glass-card biological-card">
+                        <div class="bio-grid">
+                            <div class="bio-item">
+                                <div class="bio-icon"><i class="fa-solid fa-heart-pulse"></i></div>
+                                <div class="bio-info">
+                                    <span id="bio-heartbeats" class="bio-val">0</span>
+                                    <span class="bio-desc">Estimated Heartbeats (~80 bpm)</span>
+                                </div>
+                            </div>
+                            <div class="bio-item">
+                                <div class="bio-icon"><i class="fa-solid fa-wind"></i></div>
+                                <div class="bio-info">
+                                    <span id="bio-breaths" class="bio-val">0</span>
+                                    <span class="bio-desc">Breaths Taken (~16 breaths/min)</span>
+                                </div>
+                            </div>
+                            <div class="bio-item">
+                                <div class="bio-icon"><i class="fa-solid fa-bed"></i></div>
+                                <div class="bio-info">
+                                    <span id="bio-sleep" class="bio-val">0 yrs</span>
+                                    <span class="bio-desc">Time Spent Sleeping (~8h/day)</span>
+                                </div>
+                            </div>
+                            <div class="bio-item">
+                                <div class="bio-icon"><i class="fa-solid fa-utensils"></i></div>
+                                <div class="bio-info">
+                                    <span id="bio-meals" class="bio-val">0</span>
+                                    <span class="bio-desc">Meals Eaten (~3 meals/day)</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 2: DATE DIFFERENCE -->
+            <section id="tab-diff" class="tab-content">
+                <div class="card glass-card">
+                    <div class="card-header">
+                        <h2><i class="fa-solid fa-calendar-days"></i> Calculate Difference Between Two Dates</h2>
+                        <span class="subtitle">Find exact duration, days, hours, and workdays between any two dates</span>
+                    </div>
+                    <form id="diff-form" onsubmit="return false;">
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label for="diff-start-date"><i class="fa-solid fa-calendar"></i> Start Date</label>
+                                <input type="date" id="diff-start-date" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="diff-end-date"><i class="fa-solid fa-calendar-check"></i> End Date</label>
+                                <input type="date" id="diff-end-date" required>
+                            </div>
+                        </div>
+                        <div class="form-actions">
+                            <button type="button" id="diff-swap-btn" class="btn btn-secondary">
+                                <i class="fa-solid fa-right-left"></i> Swap Dates
+                            </button>
+                            <button type="submit" id="diff-calc-btn" class="btn btn-primary">
+                                <i class="fa-solid fa-equals"></i> Calculate Difference
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                <div id="diff-results" class="diff-wrapper hidden">
+                    <div class="card glass-card diff-hero-card">
+                        <div class="diff-hero-header">
+                            <h4>Calculated Duration</h4>
+                        </div>
+                        <div class="diff-main-result">
+                            <span id="diff-res-text" class="diff-str">0 Years, 0 Months, 0 Days</span>
+                        </div>
+                        <div class="totals-grid">
+                            <div class="mini-stat-card">
+                                <div class="stat-content">
+                                    <span id="diff-total-days" class="stat-number">0</span>
+                                    <span class="stat-name">Total Days</span>
+                                </div>
+                            </div>
+                            <div class="mini-stat-card">
+                                <div class="stat-content">
+                                    <span id="diff-total-weeks" class="stat-number">0</span>
+                                    <span class="stat-name">Total Weeks & Days</span>
+                                </div>
+                            </div>
+                            <div class="mini-stat-card">
+                                <div class="stat-content">
+                                    <span id="diff-total-hours" class="stat-number">0</span>
+                                    <span class="stat-name">Total Hours</span>
+                                </div>
+                            </div>
+                            <div class="mini-stat-card">
+                                <div class="stat-content">
+                                    <span id="diff-total-mins" class="stat-number">0</span>
+                                    <span class="stat-name">Total Minutes</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 3: PLANETARY AGES -->
+            <section id="tab-planets" class="tab-content">
+                <div class="card glass-card margin-bottom-lg">
+                    <div class="card-header">
+                        <h2><i class="fa-solid fa-globe"></i> Cosmic Age Calculator</h2>
+                        <span class="subtitle">Discover your exact age if you lived on another planet in our Solar System</span>
+                    </div>
+                    <p class="planet-intro">Select or update your birth date in the main calculator tab to view live calculations for all solar bodies.</p>
+                </div>
+
+                <div id="planetary-grid" class="planetary-grid">
+                    <!-- Mercury -->
+                    <div class="planet-card mercury">
+                        <div class="planet-visual">
+                            <div class="planet-sphere mercury-sphere"></div>
+                            <span class="planet-tag">88 Days Orbit</span>
+                        </div>
+                        <div class="planet-info">
+                            <h3>Mercury</h3>
+                            <div class="planet-age">
+                                <span id="planet-mercury-age" class="planet-age-val">0.00</span>
+                                <span class="planet-unit">Mercury Years</span>
+                            </div>
+                            <div class="planet-next-bday">
+                                <span>Next B-Day in: <strong id="planet-mercury-bday">--</strong> days</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Venus -->
+                    <div class="planet-card venus">
+                        <div class="planet-visual">
+                            <div class="planet-sphere venus-sphere"></div>
+                            <span class="planet-tag">224.7 Days Orbit</span>
+                        </div>
+                        <div class="planet-info">
+                            <h3>Venus</h3>
+                            <div class="planet-age">
+                                <span id="planet-venus-age" class="planet-age-val">0.00</span>
+                                <span class="planet-unit">Venus Years</span>
+                            </div>
+                            <div class="planet-next-bday">
+                                <span>Next B-Day in: <strong id="planet-venus-bday">--</strong> days</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Earth -->
+                    <div class="planet-card earth active-planet">
+                        <div class="planet-visual">
+                            <div class="planet-sphere earth-sphere"></div>
+                            <span class="planet-tag">365.25 Days Orbit</span>
+                        </div>
+                        <div class="planet-info">
+                            <h3>Earth</h3>
+                            <div class="planet-age">
+                                <span id="planet-earth-age" class="planet-age-val">0.00</span>
+                                <span class="planet-unit">Earth Years</span>
+                            </div>
+                            <div class="planet-next-bday">
+                                <span>Home Planet</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Mars -->
+                    <div class="planet-card mars">
+                        <div class="planet-visual">
+                            <div class="planet-sphere mars-sphere"></div>
+                            <span class="planet-tag">687 Days Orbit</span>
+                        </div>
+                        <div class="planet-info">
+                            <h3>Mars</h3>
+                            <div class="planet-age">
+                                <span id="planet-mars-age" class="planet-age-val">0.00</span>
+                                <span class="planet-unit">Martian Years</span>
+                            </div>
+                            <div class="planet-next-bday">
+                                <span>Next B-Day in: <strong id="planet-mars-bday">--</strong> days</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Jupiter -->
+                    <div class="planet-card jupiter">
+                        <div class="planet-visual">
+                            <div class="planet-sphere jupiter-sphere"></div>
+                            <span class="planet-tag">11.86 Earth Yrs</span>
+                        </div>
+                        <div class="planet-info">
+                            <h3>Jupiter</h3>
+                            <div class="planet-age">
+                                <span id="planet-jupiter-age" class="planet-age-val">0.00</span>
+                                <span class="planet-unit">Jovian Years</span>
+                            </div>
+                            <div class="planet-next-bday">
+                                <span>Next B-Day in: <strong id="planet-jupiter-bday">--</strong> days</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Saturn -->
+                    <div class="planet-card saturn">
+                        <div class="planet-visual">
+                            <div class="planet-sphere saturn-sphere"></div>
+                            <span class="planet-tag">29.46 Earth Yrs</span>
+                        </div>
+                        <div class="planet-info">
+                            <h3>Saturn</h3>
+                            <div class="planet-age">
+                                <span id="planet-saturn-age" class="planet-age-val">0.00</span>
+                                <span class="planet-unit">Saturnian Years</span>
+                            </div>
+                            <div class="planet-next-bday">
+                                <span>Next B-Day in: <strong id="planet-saturn-bday">--</strong> days</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Uranus -->
+                    <div class="planet-card uranus">
+                        <div class="planet-visual">
+                            <div class="planet-sphere uranus-sphere"></div>
+                            <span class="planet-tag">84 Earth Yrs</span>
+                        </div>
+                        <div class="planet-info">
+                            <h3>Uranus</h3>
+                            <div class="planet-age">
+                                <span id="planet-uranus-age" class="planet-age-val">0.00</span>
+                                <span class="planet-unit">Uranian Years</span>
+                            </div>
+                            <div class="planet-next-bday">
+                                <span>Next B-Day in: <strong id="planet-uranus-bday">--</strong> days</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Neptune -->
+                    <div class="planet-card neptune">
+                        <div class="planet-visual">
+                            <div class="planet-sphere neptune-sphere"></div>
+                            <span class="planet-tag">164.8 Earth Yrs</span>
+                        </div>
+                        <div class="planet-info">
+                            <h3>Neptune</h3>
+                            <div class="planet-age">
+                                <span id="planet-neptune-age" class="planet-age-val">0.00</span>
+                                <span class="planet-unit">Neptunian Years</span>
+                            </div>
+                            <div class="planet-next-bday">
+                                <span>Next B-Day in: <strong id="planet-neptune-bday">--</strong> days</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 4: SAVED PROFILES -->
+            <section id="tab-profiles" class="tab-content">
+                <div class="card glass-card">
+                    <div class="card-header flex-between">
+                        <div>
+                            <h2><i class="fa-solid fa-address-book"></i> Saved Profiles & Comparison</h2>
+                            <span class="subtitle">Save friends, family, or historical figures to track and compare ages</span>
+                        </div>
+                        <button id="add-profile-modal-btn" class="btn btn-primary">
+                            <i class="fa-solid fa-plus"></i> Add Profile
+                        </button>
+                    </div>
+                    
+                    <div id="profiles-list-container" class="profiles-grid margin-top-lg">
+                        <!-- Profiles rendered dynamically via JavaScript -->
+                    </div>
+
+                    <div id="no-profiles-msg" class="empty-card padding-lg">
+                        <i class="fa-solid fa-user-clock empty-icon-sm"></i>
+                        <h4>No Saved Profiles Yet</h4>
+                        <p>Click "Add Profile" or calculate an age and click "Save Profile" to build your roster.</p>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Footer -->
+        <footer class="app-footer">
+            <p>Chronos &copy; 2026 — Advanced Precision Age & Life Analytics Engine. Engineered with Clean Web Standards.</p>
+        </footer>
+    </div>
+
+    <!-- SAVE PROFILE MODAL -->
+    <div id="profile-modal" class="modal-overlay hidden">
+        <div class="modal-card card glass-card">
+            <div class="modal-header">
+                <h3 id="modal-title"><i class="fa-solid fa-user-plus"></i> Save Profile</h3>
+                <button id="close-modal-btn" class="btn-icon-sm"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <form id="profile-form" onsubmit="return false;">
+                <div class="form-group">
+                    <label for="profile-name">Full Name / Label</label>
+                    <input type="text" id="profile-name" placeholder="e.g. Alex Morgan" required>
+                </div>
+                <div class="form-group">
+                    <label for="profile-dob">Date of Birth</label>
+                    <input type="date" id="profile-dob" required>
+                </div>
+                <div class="form-group">
+                    <label for="profile-category">Category</label>
+                    <select id="profile-category">
+                        <option value="Family">Family</option>
+                        <option value="Friend">Friend</option>
+                        <option value="Celebrity">Celebrity</option>
+                        <option value="Historical">Historical Figure</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" id="cancel-profile-btn" class="btn btn-secondary">Cancel</button>
+                    <button type="submit" id="save-modal-submit" class="btn btn-primary">Save Profile</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- EXPORT SUMMARY CARD MODAL -->
+    <div id="export-modal" class="modal-overlay hidden">
+        <div class="modal-card card glass-card export-card-modal">
+            <div class="modal-header">
+                <h3><i class="fa-solid fa-id-card"></i> Chronos Life Card</h3>
+                <button id="close-export-btn" class="btn-icon-sm"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div id="export-card-content" class="export-preview-card">
+                <div class="export-card-brand">
+                    <i class="fa-solid fa-hourglass-half"></i> CHRONOS ANALYTICS
+                </div>
+                <div class="export-main-age">
+                    <span id="exp-age-str">0 Years, 0 Months, 0 Days</span>
+                </div>
+                <div class="export-details-grid">
+                    <div class="exp-item">
+                        <span>Total Days Lived</span>
+                        <strong id="exp-days">0</strong>
+                    </div>
+                    <div class="exp-item">
+                        <span>Day Born</span>
+                        <strong id="exp-dayname">--</strong>
+                    </div>
+                    <div class="exp-item">
+                        <span>Zodiac Sign</span>
+                        <strong id="exp-zodiac">--</strong>
+                    </div>
+                    <div class="exp-item">
+                        <span>Generation</span>
+                        <strong id="exp-gen">--</strong>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button id="copy-card-text" class="btn btn-secondary"><i class="fa-solid fa-copy"></i> Copy Text Report</button>
+                <button onclick="window.print()" class="btn btn-primary"><i class="fa-solid fa-print"></i> Print / Save PDF</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- TOAST NOTIFICATION CONTAINER -->
+    <div id="toast-container" class="toast-container"></div>
+
+    <script src="app.js"></script>
+</body>
+</html>
